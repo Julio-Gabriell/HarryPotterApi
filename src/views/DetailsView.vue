@@ -1,27 +1,28 @@
-<script lang="ts">
+<script>
+import { useRoute } from 'vue-router'
+import axios from 'axios'
+
 export default {
     name: 'DetailsView',
     data() {
         return {
-            personagem: null as any
+            personagem: null,
+            imageUrl: ''
         }
     },
     mounted() {
-        this.buscarDetalhesPersonagem(this.$route.params.id)
-    },
-    computed: {
-        imagemPersonagem() {
-            if (this.personagem && this.personagem.image) {
-                return this.personagem.image
-            }
-        }
+        let route = useRoute()
+        this.buscarDetalhesPersonagem(route.params.id)
     },
     methods: {
-        async buscarDetalhesPersonagem(id: any) {
+        async buscarDetalhesPersonagem(id) {
+            const api = axios.create({
+                baseURL: 'https://hp-api.onrender.com/api/character'
+            })
             try {
-                let resposta = await fetch(`https://hp-api.onrender.com/api/character/${id}`)
-                let dados = await resposta.json()
-                this.personagem = dados[0]
+                let resposta = await api.get(`/${id}`)
+                this.personagem = resposta.data[0]
+                this.imageUrl = this.personagem.image || ''
             } catch (erro) {
                 console.log(erro)
             }
@@ -51,7 +52,7 @@ export default {
 
                 <div
                     class="md:w-1/3 bg-slate-200 dark:bg-slate-800 flex items-center justify-center relative min-h-[350px] md:min-h-0">
-                    <img :src="imagemPersonagem" :alt="personagem.name"
+                    <img :src="imageUrl" :alt="personagem.name"
                         class="w-full h-full object-cover max-h-[500px] md:max-h-none" />
                 </div>
 

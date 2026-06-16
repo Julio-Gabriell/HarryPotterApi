@@ -1,4 +1,5 @@
-<script lang="ts">
+<script>
+import axios from 'axios'
 import CharacterCard from '@/components/CharacterCard.vue'
 
 export default {
@@ -8,10 +9,12 @@ export default {
     },
     data() {
         return {
-            personagens: [] as any[],
-            busca: '',
+            personagens: [],
             limite: 8,
-            pagina: 1
+            total: 0,
+            pagina: 1,
+            offset: 0,
+            busca: ''
         }
     },
     mounted() {
@@ -20,29 +23,33 @@ export default {
     computed: {
         personagensFiltrados() {
             return this.busca
-                ? this.personagens.filter(p => p.name.toLowerCase().includes(this.busca.toLowerCase()))
+                ? this.personagens.filter((p) => p.name.toLowerCase().includes(this.busca.toLowerCase()))
                 : this.personagens
         },
         totalPaginas() {
-            return Math.ceil(this.personagensFiltrados.length / this.limite) || 1
+            return Math.ceil(this.total / this.limite) || 1
         },
         personagensDaPagina() {
-            const inicio = (this.pagina - 1) * this.limite
-            const fim = inicio + this.limite
-            return this.personagensFiltrados.slice(inicio, fim)
+            return this.personagensFiltrados.slice(this.offset, this.offset + this.limite)
         }
     },
     watch: {
+        pagina(novaPagina) {
+            this.offset = (novaPagina - 1) * this.limite
+        },
         busca() {
             this.pagina = 1
         }
     },
     methods: {
         async listarPersonagens() {
+            const api = axios.create({
+                baseURL: 'https://hp-api.onrender.com/api/characters'
+            })
             try {
-                let resposta = await fetch('https://hp-api.onrender.com/api/characters')
-                let dados = await resposta.json()
-                this.personagens = dados.filter((p: any) => p.image !== '')
+                let resposta = await api.get("")
+                this.personagens = resposta.data.filter((p) => p.image !== '')
+                this.total = this.personagens.length
             } catch (erro) {
                 console.log(erro)
             }
